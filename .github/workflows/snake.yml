@@ -1,0 +1,37 @@
+name: Update contribution snake
+
+on:
+  schedule:
+    - cron: '25 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-snake
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate contribution animations
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake-light.svg?color_snake=%232563eb&color_dots=%23ebf1fa,%23bfd8fa,%2385b8f4,%23478ce4,%232563eb
+            dist/snake-dark.svg?color_snake=%2379c0ff&color_dots=%23161f2d,%23193553,%23225e95,%233587c2,%2358a6ff
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish animations
+        uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: profile-snake
+          build_dir: dist
+          keep_history: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
